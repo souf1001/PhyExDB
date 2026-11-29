@@ -3,12 +3,12 @@
 const { header, message, onEdit } = defineProps({
   header: {
     type: String,
-    default: "Sind sie sich sicher?",
+    default: "Bist du dir sicher?",
     required: false,
   },
   message: {
     type: String,
-    default: "Das ist nicht ihr Experiment. Wollen sie es wirklich bearbeiten?",
+    default: "Das ist nicht dein Experiment. Willst du es wirklich bearbeiten?",
     required: false,
   },
   onEdit: {
