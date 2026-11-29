@@ -73,8 +73,10 @@ onMounted(() => {
   canGoBack.value = window.history.length > 1
 })
 
+// Flags to show visibility of either dialog window
 const showDeleteDialog = ref(false)
 const showEditDialog = ref(false)
+
 const sectionImageStartIndices = computed(() => {
   if (!experiment?.sections) return []
 
@@ -162,7 +164,7 @@ function getServerFileName(path: string) {
 
 const { openReports, dismissReport, startRevision } = useExperimentReports(toRef(() => experiment))
 
-// function to help handle the edit dialog
+// function to help handle the edit dialog; only shows the window if experiment is foreign
 function handleEdit(experimentId: string) {
   if (user.value?.role === "SUPERUSER" && user.value?.id !== experiment?.userId) {
     showEditDialog.value = true

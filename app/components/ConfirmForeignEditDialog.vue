@@ -1,3 +1,4 @@
+//Alert Dialog Window to confirm if user wants to edit the experiment
 <script lang="ts" setup>
 const { header, message, onEdit } = defineProps({
   header: {
