@@ -16,6 +16,7 @@ jobs:
 
     permissions:
       contents: read
+      security-events: write
 
     steps:
       - name: Checkout repository
@@ -32,10 +33,18 @@ jobs:
           tags: phyexdb:scan
           cache-from: type=gha
 
+      # Findings go to the Security tab; the branch ruleset blocks PRs that add new high or critical ones.
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: phyexdb:scan
           severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: "1"
+          format: sarif
+          output: trivy-results.sarif
+
+      - name: Upload results to code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-container

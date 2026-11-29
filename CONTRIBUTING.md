@@ -48,7 +48,7 @@ PRs are squash merged and the PR title becomes the commit message on `main`, so 
 | `test` | unit tests with coverage (`npm run test:unit:coverage`) |
 | `e2e` | Playwright end-to-end tests against PostgreSQL |
 | `build` | Docker image build (pushed to GHCR from `main` and same-repo PRs) |
-| `container-scan` | Trivy scan of the Docker image for fixable high and critical CVEs |
+| `container-scan` | Trivy scan of the Docker image; findings appear in the Security tab, new fixable high or critical CVEs block the merge |
 | `dependency-review` | blocks new dependencies with known high or critical vulnerabilities |
 | `pr-title` | Conventional Commits format of the PR title |
 | CodeQL | static security analysis; high or critical alerts block the merge |
