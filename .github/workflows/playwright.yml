@@ -12,7 +12,8 @@ on:
 jobs:
   e2e:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # shortcut: Playwright 1.51 cannot install browsers on ubuntu-latest (26.04); go back to ubuntu-latest after upgrading Playwright
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: read
