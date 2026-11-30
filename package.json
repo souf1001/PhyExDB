@@ -103,6 +103,7 @@
   "overrides": {
     "nuxt-nodemailer": {
       "nodemailer": "$nodemailer"
-    }
+    },
+    "tinypool": "^2.1.2"
   }
 }
