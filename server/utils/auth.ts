@@ -90,7 +90,7 @@ export const auth = betterAuth({
     },
     changeEmail: {
       enabled: true,
-      sendChangeEmailVerification: async ({ user, newEmail, url }, _) => {
+      sendChangeEmailConfirmation: async ({ user, newEmail, url }, _) => {
         const runtimeConfig = useRuntimeConfig()
         await useNodeMailer().sendMail({
           subject: `Verifiziere deine neue Email Adresse für ${runtimeConfig.public.appName}`,
