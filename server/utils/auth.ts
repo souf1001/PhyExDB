@@ -90,6 +90,8 @@ export const auth = betterAuth({
     },
     changeEmail: {
       enabled: true,
+      // better-auth 1.2 behaviour: unverified users change their email directly and get a new verification mail
+      updateEmailWithoutVerification: true,
       sendChangeEmailConfirmation: async ({ user, newEmail, url }, _) => {
         const runtimeConfig = useRuntimeConfig()
         await useNodeMailer().sendMail({
