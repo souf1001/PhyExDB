@@ -4,6 +4,7 @@ import { userAbilities } from "~~/shared/utils/abilities"
 import { authorize } from "~~/server/utils/authorization"
 import type { UserDetailAdmin } from "~~/shared/types"
 import { getPageMeta, getPaginationPrismaParam } from "~~/server/utils/pagination"
+import { userSelect } from "~~/server/utils/user"
 
 export default defineEventHandler(async (event) => {
   await authorize(event, userAbilities.getAll)
@@ -40,6 +41,7 @@ export default defineEventHandler(async (event) => {
   const result = await prisma.user.findMany({
     ...getPaginationPrismaParam(pageMeta),
     where: whereClause,
+    select: userSelect,
   })
 
   return {

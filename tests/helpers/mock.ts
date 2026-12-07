@@ -174,3 +174,11 @@ export function mockPrismaForIdDelete<Data extends BaseList>(
   const checkWhereClause = checkWhereClauseId(c.data)
   mockPrismaForDelete(c, table, checkWhereClause)
 }
+
+/**
+ * Mimics a flat Prisma `select` on a row: without a select the database returns every column.
+ */
+export function applySelect<T extends object>(row: T, select?: Record<string, boolean>) {
+  if (!select) return row
+  return Object.fromEntries(Object.entries(row).filter(([key]) => select[key]))
+}
