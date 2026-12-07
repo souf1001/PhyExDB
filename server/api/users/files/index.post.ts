@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
     include: {
       file: {
         include: {
-          createdBy: true,
+          createdBy: { select: { id: true, name: true } },
         },
       },
     },
