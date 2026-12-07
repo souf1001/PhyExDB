@@ -1,5 +1,4 @@
 import { describe, expectTypeOf } from "vitest"
-import { generateMock } from "@anatine/zod-mock"
 import { experiment } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -9,7 +8,7 @@ import endpoint from "~~/server/api/experiments/[slug]/comments/enable.put"
 
 describe("Api Route api/experiments/[slug]/comments/enable.put", () => {
   // definitions
-  const body = generateMock(experimentCommentEnabledSchema)
+  const body = { enable: true }
 
   const data = experiment
   const updatedExperiment = { ...experiment, ...body }
