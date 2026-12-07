@@ -11,7 +11,7 @@ const confirmDelete = ref(false)
 
 const formSchema = toTypedSchema(
   z.object({
-    password: z.string().min(1, "Passwort erforderlich"),
+    password: z.string({ error: "Passwort erforderlich" }).min(1, "Passwort erforderlich"),
   }),
 )
 const form = useForm({ validationSchema: formSchema })
