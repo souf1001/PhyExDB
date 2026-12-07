@@ -59,6 +59,12 @@ describe("Api Route /api/experiments/[slug].get", () => {
       expect(response.openReports).toStrictEqual([openReport, openReport])
     })
 
+    it("should_succeed_for_superuser_on_foreign_draft", async () => {
+      const response = await endpoint(u.getEvent({ ...context, user: users.superuser }))
+
+      expect(response).toStrictEqual(expected)
+    })
+
     // needs to be last, because it changes the user mock
     u.testAuthFail(context, [users.guest, users.user2, users.mod])
   }
