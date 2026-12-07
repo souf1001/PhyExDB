@@ -86,6 +86,10 @@ export interface ExperimentDetail extends ExperimentList {
   updatedAt: string | Date
   alreadyReviewedByMe: boolean
   openReports?: ReportItem[]
+  /**
+   * Contact of the owner, only sent to superusers and admins; name and email are null if the account was deleted.
+   */
+  owner?: { name: string | null, email: string | null } | null
 }
 
 /**
