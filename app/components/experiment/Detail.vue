@@ -302,6 +302,7 @@ function handleEdit(experimentId: string) {
         :on-edit="() => navigateTo(`/experiments/edit/${experiment.id}`)"
       />
     </div>
+    <ExperimentOwnerContact :owner="experiment.owner" />
     <!-- Rating -->
     <ExperimentRating
       :experiment="experiment"
