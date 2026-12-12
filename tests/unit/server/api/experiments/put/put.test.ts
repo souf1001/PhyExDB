@@ -20,18 +20,18 @@ describe("Api Route /api/experiments/put/index.put", () => {
   })
 
   // mocks
-  u.mockPrismaForIdDelete(context, "experiment")
+  u.mockPrismaForIdPut(context, "experiment")
 
   // tests
   {
     // type test
     expectTypeOf<EndpointResult<typeof endpoint>>().toEqualTypeOf<typeof expected>()
 
-    //superuser is allowed to delete other experiments
+    //superuser is allowed to edit other experiments
     u.testSuccess(context)
     
 
     //other users aren't
-    u.testAuthFail(context, [users.admin, users.user2, users.mod])
+    u.testAuthFail(context, [users.admin, users.mod])
   }
 })

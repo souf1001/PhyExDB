@@ -93,7 +93,8 @@ export const experimentAbilities = {
     || (
       notNull(user) && (
         user.id === experiment.userId
-        || (minModerator(user) && experiment.status === "IN_REVIEW")
+        || (minModerator(user) && experiment.status === "IN_REVIEW") 
+        || isSuperuser(user)
       )
     ),
   put: (user, experiment) => notNull(user) && (

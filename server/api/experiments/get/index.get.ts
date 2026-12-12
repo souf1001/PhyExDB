@@ -1,3 +1,5 @@
+import { detail } from "happy-dom/lib/PropertySymbol"
+
 export default defineEventHandler(async (event) => {
   const where = getIdPrismaWhereClause(event)
 
@@ -9,13 +11,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ status: 404, message: "Experiment to show not found" })
   }
 
-  await authorize(event, experimentAbilities.delete, experiment)
+  await authorize(event, experimentAbilities.get, experiment)
 
-  await prisma.experiment.delete({
-    where,
-  })
-
-  return setResponseStatus(event, 204)
+  return mapExperimentToDetail(experiment)
 })
 
 defineRouteMeta({
