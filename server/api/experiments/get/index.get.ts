@@ -1,5 +1,3 @@
-import { detail } from "happy-dom/lib/PropertySymbol"
-
 export default defineEventHandler(async (event) => {
   const where = getIdPrismaWhereClause(event)
 

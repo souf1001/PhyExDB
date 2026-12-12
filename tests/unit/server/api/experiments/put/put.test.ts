@@ -27,11 +27,10 @@ describe("Api Route /api/experiments/put/index.put", () => {
     // type test
     expectTypeOf<EndpointResult<typeof endpoint>>().toEqualTypeOf<typeof expected>()
 
-    //superuser is allowed to edit other experiments
+    // superuser is allowed to edit other experiments
     u.testSuccess(context)
-    
 
-    //other users aren't
+    // other users aren't
     u.testAuthFail(context, [users.admin, users.mod])
   }
 })
