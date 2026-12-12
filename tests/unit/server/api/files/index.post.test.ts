@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, vi } from "vitest"
+import { describe, expect, expectTypeOf, it, vi } from "vitest"
 import { filesIn, fileDetails } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -40,6 +40,22 @@ describe("Api Route /api/files/index.post", () => {
     expectTypeOf<EndpointResult<typeof endpoint>>().toEqualTypeOf<FileDetail[]>()
 
     u.testSuccess(context)
+
+    it("should_only_return_public_uploader_fields", async () => {
+      const uploader = { ...users.user, twoFactorSecret: "secret", twoFactorRecoveryCodes: ["code"] }
+      const create = prisma.file.create
+      prisma.file.create = vi.fn().mockImplementation(({ include }) => Promise.resolve({
+        id: "uuid",
+        createdBy: u.applySelect(uploader, include.createdBy.select),
+      }))
+
+      const response = await endpoint(u.getEvent(context))
+      prisma.file.create = create
+
+      for (const file of response) {
+        expect(file).toHaveProperty("createdBy", { id: users.user.id, name: users.user.name })
+      }
+    })
 
     // needs to be last, because it changes the user mock
     u.testAuthFail(context, [users.guest, users.unverified])

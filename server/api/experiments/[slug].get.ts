@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
   })
 
   if (!experiment) throw createError({ status: 404, message: "Experiment not found!" })
+  await authorize(event, experimentAbilities.get, experiment)
 
   // Map to type-safe domain object
   const experimentDetail = mapExperimentToDetail(experiment)
