@@ -309,6 +309,12 @@ async function submitForReview() {
   })
 }
 
+// Matched by id because older experiments can lack a section. Computed so a missing section keeps
+// the same empty array: a new [] on every render makes DraggableList emit update:values forever.
+const sectionFiles = computed(() => sections.value?.map(section =>
+  experiment.value?.sections.find(s => s.experimentSection.id === section.id)?.files ?? [],
+) ?? [])
+
 const sectionImageStartIndices = computed(() => {
   if (!experiment.value?.sections) return []
 
@@ -544,7 +550,7 @@ const { openReports, dismissReport, startRevision } = useExperimentReports(exper
             @dropped="event => uploadSectionFile(section.order, event)"
           />
           <DraggableList
-            :values="experiment?.sections[section.order]?.files ?? []"
+            :values="sectionFiles[section.order]"
             @update:values="newFileOrder => updateFiles(section.order, newFileOrder)"
           >
             <template #item="{ item, index }">

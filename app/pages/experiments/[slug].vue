@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-const { data: experiment } = useFetch<ExperimentDetail>(`/api/experiments/${getSlug()}`)
+const { data: experiment, error } = await useFetch<ExperimentDetail>(`/api/experiments/${getSlug()}`)
 
-if (!experiment) {
-  throw showError({ statusCode: 404, statusMessage: "Versuch nicht gefunden" })
+if (error.value || !experiment.value) {
+  // keep 401 so the error page sends guests to the login
+  throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: "Versuch nicht gefunden", fatal: true })
 }
 
 useSchemaOrg([
