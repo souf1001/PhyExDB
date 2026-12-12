@@ -1,5 +1,4 @@
 import { describe, expectTypeOf, it } from "vitest"
-import { generateMock } from "@anatine/zod-mock"
 import { detailDb } from "../data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -9,7 +8,7 @@ import endpoint from "~~/server/api/experiments/review/[slug].post"
 
 describe("Api Route PUT /api/experiments/review/[slug].post", () => {
   // definitions
-  const body = generateMock(experimentReviewSchema)
+  const body = { approve: true, deleteRatingsAndComments: false }
 
   const data = {
     ...detailDb,

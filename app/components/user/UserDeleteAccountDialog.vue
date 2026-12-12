@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { useForm } from "vee-validate"
-import { toTypedSchema } from "@vee-validate/zod"
 import { ref } from "vue"
 import { z } from "zod"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 import { useToast } from "@/components/ui/toast/use-toast"
 
 const loading = ref(false)
@@ -11,7 +11,7 @@ const confirmDelete = ref(false)
 
 const formSchema = toTypedSchema(
   z.object({
-    password: z.string().min(1, "Passwort erforderlich"),
+    password: z.string({ error: "Passwort erforderlich" }).min(1, "Passwort erforderlich"),
   }),
 )
 const form = useForm({ validationSchema: formSchema })

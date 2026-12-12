@@ -32,7 +32,7 @@ export interface ExperimentFileDetail extends ExperimentFileList {
  * Schema for creating an ExperimentFile.
  */
 export const experimentFileCreateSchema = z.object({
-  description: z.string({ required_error: "Beschreibung muss angegeben werden" }),
+  description: z.string({ error: "Beschreibung muss angegeben werden" }),
   fileId: z.string().uuid(),
   experimentSectionId: z.string().uuid(),
 })
@@ -41,5 +41,5 @@ export const experimentFileCreateSchema = z.object({
  * Schema for updating an ExperimentFile.
  */
 export const experimentFileUpdateSchema = z.object({
-  description: z.string({ required_error: "Beschreibung muss angegeben werden" }),
+  description: z.string({ error: "Beschreibung muss angegeben werden" }),
 })

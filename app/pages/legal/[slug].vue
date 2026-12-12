@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { toTypedSchema } from "@vee-validate/zod"
 import { useForm } from "vee-validate"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 
 definePageMeta({
   validate: ({ params }) => {

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useForm } from "vee-validate"
-import { toTypedSchema } from "@vee-validate/zod"
 import { z } from "zod"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 import { useToast } from "@/components/ui/toast/use-toast"
 
 const { user } = defineProps({
