@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
   })
 
   if (!experiment) throw createError({ status: 404, message: "Experiment not found!" })
+  await authorize(event, experimentAbilities.get, experiment)
 
   // Map to type-safe domain object
   const experimentDetail = mapExperimentToDetail(experiment)
@@ -25,12 +26,22 @@ export default defineEventHandler(async (event) => {
 
   const sortedSigns = experiment.signs ? sortSigns(experiment.signs) : []
 
-  return {
+  let owner: ExperimentDetail["owner"] = null
+  if (user?.role === "SUPERUSER" || user?.role === "ADMIN") {
+    const ownerUser = experiment.userId
+      ? await prisma.user.findUnique({ where: { id: experiment.userId }, select: { name: true, email: true } })
+      : null
+    owner = ownerUser ?? { name: null, email: null }
+  }
+
+  const result: ExperimentDetail = {
     ...experimentDetail,
     signs: sortedSigns,
     completedReviewsCount: currentRoundReviews.length,
     alreadyReviewedByMe: user ? currentRoundReviews.some(r => r.reviewerId === user.id) : false,
+    owner,
   }
+  return result
 })
 
 defineRouteMeta({
@@ -68,6 +79,15 @@ defineRouteMeta({
                 previewImageId: { type: "string" },
                 revisionOfId: { type: "string", format: "uuid" },
                 changeRequest: { type: "string" },
+                owner: {
+                  type: "object",
+                  nullable: true,
+                  description: "Only for superusers and admins, otherwise null. Name and email are null if the owner's account was deleted.",
+                  properties: {
+                    name: { type: "string", nullable: true },
+                    email: { type: "string", nullable: true },
+                  },
+                },
                 createdAt: { type: "string", format: "date-time" },
                 updatedAt: { type: "string", format: "date-time" },
                 previewImage: {

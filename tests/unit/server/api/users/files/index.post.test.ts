@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, it } from "vitest"
+import { describe, expect, expectTypeOf, it, vi } from "vitest"
 import { v4 as uuidv4 } from "uuid"
 import { detail } from "./data"
 import { users } from "~~/tests/helpers/auth"
@@ -33,6 +33,19 @@ describe("Api Route /api/files/users/index.post", () => {
     expectTypeOf<EndpointResult<typeof endpoint>>().toEqualTypeOf<typeof expected>()
 
     u.testSuccess(context)
+
+    it("should_only_return_public_uploader_fields", async () => {
+      const uploader = { ...users.user, twoFactorSecret: "secret", twoFactorRecoveryCodes: ["code"] }
+      prisma.userFile.create = vi.fn().mockImplementation(({ include }) => Promise.resolve({
+        ...detail,
+        file: { ...detail.file, createdBy: u.applySelect(uploader, include.file.include.createdBy.select) },
+      }))
+
+      const response = await endpoint(u.getEvent(context))
+      u.mockPrismaForPost(context, "userFile")
+
+      expect(response.file).toHaveProperty("createdBy", { id: users.user.id, name: users.user.name })
+    })
 
     it("should_fail_when_unknown_fileId", async () => {
       u.expectErrorObjectMatching(

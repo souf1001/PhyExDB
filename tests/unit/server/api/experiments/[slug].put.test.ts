@@ -1,5 +1,4 @@
 import { describe, expectTypeOf, vi } from "vitest"
-import { generateMock } from "@anatine/zod-mock"
 import { detail, detailDb } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -13,7 +12,8 @@ describe("Api Route api/experiments/[slug].put", async () => {
   const attributes: ExperimentAttributeDetail[] = []
 
   const body = {
-    ...generateMock(getExperimentSchema(sections, attributes)),
+    name: "Experiment",
+    duration: [30],
     sections: [],
     attributes: [],
   }

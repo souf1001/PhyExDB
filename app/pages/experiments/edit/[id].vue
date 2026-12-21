@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useForm } from "vee-validate"
-import { toTypedSchema } from "@vee-validate/zod"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 import { useToast } from "@/components/ui/toast/use-toast"
 import FormControl from "~/components/ui/form/FormControl.vue"
 import type { Sign } from "~~/shared/types/Sign.type"
@@ -285,7 +285,7 @@ async function submitForReview() {
   const experimentReviewSchema = getExperimentReadyForReviewSchema(sections.value, attributes.value)
   const errors = await experimentReviewSchema.safeParseAsync(experimentForReview)
   if (!errors.success) {
-    const errorObject = errors.error.errors.map(error => ({
+    const errorObject = errors.error.issues.map(error => ({
       [error.path.join(".")]: error.message,
     })).reduce((acc, curr) => ({ ...acc, ...curr }), {})
     form.setErrors(errorObject)

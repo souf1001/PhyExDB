@@ -60,7 +60,7 @@ export default defineEventHandler(async (event) => {
         createdBy: { connect: { id: user.id } },
       },
       include: {
-        createdBy: true,
+        createdBy: { select: { id: true, name: true } },
       },
     })
 

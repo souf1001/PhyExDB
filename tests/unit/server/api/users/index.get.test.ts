@@ -1,4 +1,4 @@
-import { describe, expectTypeOf } from "vitest"
+import { describe, expect, expectTypeOf, it, vi } from "vitest"
 import { lists } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -26,5 +26,18 @@ describe("Api Route GET /api/users/index", () => {
     expectTypeOf<EndpointResult<typeof endpoint>>().toEqualTypeOf<typeof expected>()
 
     u.testSuccessWithPagination(context, data)
+
+    it("should_not_return_2fa_secrets", async () => {
+      const rows = data.map(user => ({ ...user, twoFactorSecret: "secret", twoFactorRecoveryCodes: ["code"] }))
+      prisma.user.findMany = vi.fn().mockImplementation(({ select }) => Promise.resolve(rows.map(row => u.applySelect(row, select))))
+
+      const response = await endpoint(u.getEvent(context))
+
+      expect(response.items).toHaveLength(rows.length)
+      for (const user of response.items) {
+        expect(user).not.toHaveProperty("twoFactorSecret")
+        expect(user).not.toHaveProperty("twoFactorRecoveryCodes")
+      }
+    })
   }
 })

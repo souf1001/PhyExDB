@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import { toTypedSchema } from "@vee-validate/zod"
 import { useForm } from "vee-validate"
 import { z } from "zod"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 import { ExperimentCommentDetail } from "#components"
 import ReportDialog from "~/components/experiment/report/ReportDialog.vue"
 

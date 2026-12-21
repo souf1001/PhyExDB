@@ -1,5 +1,4 @@
 import { describe, expectTypeOf } from "vitest"
-import { generateMock } from "@anatine/zod-mock"
 import { detail } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -9,7 +8,7 @@ import endpoint from "~~/server/api/experiments/attributes/[slug].put"
 
 describe("Api Route api/experiments/attributes/[slug].put", () => {
   // definitions
-  const body = generateMock(experimentAttributeUpdateSchema)
+  const body = { name: "Attribute", multipleSelection: false }
 
   const data = detail
   const expected = { ...data, ...body }

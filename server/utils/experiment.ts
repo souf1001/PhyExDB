@@ -130,6 +130,13 @@ export type ExperimentDetailPrismaPayload =
   }>
 
 /**
+ * Raw report rows contain the reporter's id; only `openReports` / `openReportsCount` may leave the server.
+ */
+function withoutReports<T extends { Report: unknown }>({ Report: _reports, ...rest }: T) {
+  return rest
+}
+
+/**
  * Maps the attributes of an experiment to conform to the experiment detail type.
  */
 export function mapExperimentToList(
@@ -147,7 +154,7 @@ export function mapExperimentToList(
     }, [] as ExperimentAttributeDetail[])
 
   return {
-    ...experiment,
+    ...withoutReports(experiment),
     attributes,
     completedReviewsCount: 0,
     previewImage: experiment.previewImage ?? undefined,
@@ -165,8 +172,9 @@ export function mapExperimentToDetail(
   const listMapped = mapExperimentToList(experiment)
 
   return {
-    ...experiment,
+    ...withoutReports(experiment),
     ...listMapped,
+    revisionOf: experiment.revisionOf ? withoutReports(experiment.revisionOf) : undefined,
     previewImage: experiment.previewImage ?? undefined,
 
     sections: experiment.sections.map(section => ({

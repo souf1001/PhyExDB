@@ -91,6 +91,7 @@ export const experimentSectionAbilities = everyoneSeeAdminEditCRUD
 export const experimentAbilities = {
   get: (user, experiment) =>
     experiment.status === "PUBLISHED"
+    || isSuperuser(user)
     || (
       notNull(user) && (
         user.id === experiment.userId

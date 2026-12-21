@@ -104,6 +104,8 @@ The API is documented with OpenAPI. You can view the documentation by running th
 
 To add additional routes, set the `openAPI` value of `defineRouteMeta` in the respective route file.
 
+Which role may do what is described in [docs/roles.md](docs/roles.md).
+
 ## Running Tests
 
 The entire Test Suite can be run with:

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { TriangleAlert } from "lucide-vue-next"
-import { toTypedSchema } from "@vee-validate/zod"
 import { useForm } from "vee-validate"
+import { toTypedSchema } from "~/utils/zod-typed-schema"
 import { reportSchema } from "~~/shared/schemas/report.schema"
 import { useToast } from "@/components/ui/toast/use-toast"
 

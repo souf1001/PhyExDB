@@ -1,4 +1,4 @@
-import { z, type UnknownKeysParam } from "zod"
+import { z } from "zod"
 import type { BaseList } from "./Base.type"
 
 /**
@@ -54,7 +54,7 @@ export interface UserDetailAdmin extends UserDetail {
  */
 export const nameSchema = {
   name:
-    z.string({ required_error: "Nutzername muss angegeben werden" })
+    z.string({ error: "Nutzername muss angegeben werden" })
       .trim()
       .nonempty("Nutzername muss angegeben werden")
       .refine(
@@ -64,7 +64,7 @@ export const nameSchema = {
       )
       .refine(
         value =>
-          z.string().uuid().safeParse(value).success === false,
+          z.guid().safeParse(value).success === false,
         { message: "Invalider Nutzername" },
       ),
 }
@@ -74,7 +74,7 @@ export const nameSchema = {
  */
 export const emailSchema = {
   email:
-    z.string({ required_error: "E-Mail-Adresse muss angegeben werden" })
+    z.string({ error: "E-Mail-Adresse muss angegeben werden" })
       .trim()
       .nonempty("E-Mail-Adresse muss angegeben werden")
       .toLowerCase()
@@ -86,7 +86,7 @@ export const emailSchema = {
  */
 export const passwordSchema = {
   password:
-    z.string({ required_error: "Passwort muss angegeben werden" })
+    z.string({ error: "Passwort muss angegeben werden" })
       .nonempty("Passwort muss angegeben werden")
       .min(8, "Passwort muss mindestens 8 Zeichen lang sein")
       .regex(/[a-z]/, "Passwort muss mindestens einen Kleinbuchstaben enthalten")
@@ -95,7 +95,7 @@ export const passwordSchema = {
 }
 
 const confirmPasswordSchema = {
-  confirmPassword: z.string({ required_error: "Passwort muss wiederholt werden" }),
+  confirmPassword: z.string({ error: "Passwort muss wiederholt werden" }),
 }
 
 /**
@@ -122,44 +122,21 @@ const userRegisterSchemaWithRepeatPassword = z.object({
 
 /**
  * Validates that the password and confirmPassword fields match.
- *
- * Workaround, see https://github.com/colinhacks/zod/issues/479#issuecomment-2429834215
+ * `when` lets the check run even if other fields are invalid, so all errors show at once.
  */
 const validatePasswordForSchema = <
-  T extends z.ZodObject<
-    { password: z.ZodString, confirmPassword: z.ZodString } & z.ZodRawShape,
-    UnknownKeysParam,
-    z.ZodTypeAny
-  >,
+  T extends z.ZodType<{ password: string, confirmPassword: string }>,
 >(
   schema: T,
 ) =>
-  z.preprocess((input, ctx) => {
-    // Assert that input is an object
-    if (typeof input !== "object" || input === null) {
-      return input // Let the schema handle non-object inputs
-    }
-
-    // Validate only the password and confirmPassword fields
-    const parsed = z
-      .object({
-        password: z.string(),
-        confirmPassword: z.string(),
-      })
-      .safeParse(input)
-
-    // Check if passwords match
-    if (parsed.success && parsed.data.password !== parsed.data.confirmPassword) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["confirmPassword"],
-        message: "Passwörter stimmen nicht überein",
-      })
-    }
-
-    // Return the input to allow further schema validation
-    return input
-  }, schema)
+  schema.refine(data => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwörter stimmen nicht überein",
+    when: payload => z.object({
+      password: z.string(),
+      confirmPassword: z.string(),
+    }).safeParse(payload.value).success,
+  })
 
 /**
  * Schema for user registration with repeat password.
@@ -174,7 +151,7 @@ export const userRegisterSchemaWithRepeatValidatePassword
  */
 export const userLoginSchema = z.object({
   ...emailSchema,
-  password: z.string({ required_error: "Passwort muss angegeben werden" })
+  password: z.string({ error: "Passwort muss angegeben werden" })
     .nonempty("Passwort muss angegeben werden"),
 })
 
@@ -191,7 +168,7 @@ export const userUpdateSchema = z.object({
  * Schema for updating a user's password.
  */
 const userUpdatePasswordSchema = z.object({
-  oldPassword: z.string({ required_error: "Altes Passwort muss angegeben werden" })
+  oldPassword: z.string({ error: "Altes Passwort muss angegeben werden" })
     .nonempty("Altes Passwort muss angegeben werden"),
   ...passwordSchema,
   ...confirmPasswordSchema,
