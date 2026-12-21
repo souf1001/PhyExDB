@@ -27,9 +27,6 @@ const everyone = defineAbility(_ => true)
 function userId<T>(extractUserId: (t: T) => string | null) {
   return defineAbility((user, t: T) => user?.id === extractUserId(t))
 }
-function adminOrUserId<T>(extractUserId: (t: T) => string | null): Ability<[T]> {
-  return defineAbility((user, t: T) => isAdmin(user) || user?.id === extractUserId(t))
-}
 function modOrUserId<T>(extractUserId: (t: T) => string | null): Ability<[T]> {
   return defineAbility((user, t: T) => minModerator(user) || user?.id === extractUserId(t))
 }
@@ -98,14 +95,16 @@ export const experimentAbilities = {
       )
     ),
   put: (user, experiment) => notNull(user) && (
-    user.role === "ADMIN" || user.id === experiment.userId
+    isSuperuser(user) || user.id === experiment.userId
   ),
   post: verified,
   listOwn: notNull,
   review: minModerator,
   rate: verified,
   report: verified,
-  delete: adminOrUserId(experiment => experiment.userId),
+  delete: (user, experiment) => notNull(user) && (
+    isSuperuser(user) || user.id === experiment.userId
+  ),
 } satisfies CRUD<Experiment>
 & { listOwn?: Ability<[]> }
 & { review?: Ability<[]> }

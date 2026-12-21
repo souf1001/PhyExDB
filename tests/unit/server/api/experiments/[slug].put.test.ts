@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, vi } from "vitest"
+import { describe, expectTypeOf, it, vi } from "vitest"
 import { detail, detailDb } from "./data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -30,9 +30,11 @@ describe("Api Route api/experiments/[slug].put", async () => {
   })
 
   // mocks
+
   u.mockPrismaForSlugOrIdPut(context, "experiment")
   prisma.$transaction = vi.fn().mockResolvedValue([undefined, detailDb])
   prisma.experimentFile.deleteMany = vi.fn()
+  prisma.notification.create = vi.fn()
   vi.stubGlobal("$fetch", async (path: string) => {
     if (path === "/api/experiments/sections") {
       return sections
@@ -54,7 +56,10 @@ describe("Api Route api/experiments/[slug].put", async () => {
         body: { },
       },
     ])
+    it("should_succeed_for_superuser_on_foreign_experiment", async () => {
+      await u.expectSuccess(u.extendContext(context, { user: users.superuser }))
+    })
     // needs to be last, because it changes the user mock
-    u.testAuthFail(context, [users.guest, users.mod])
+    u.testAuthFail(context, [users.guest, users.mod, users.admin])
   }
 })
