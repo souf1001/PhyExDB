@@ -27,10 +27,6 @@ const everyone = defineAbility(_ => true)
 function userId<T>(extractUserId: (t: T) => string | null) {
   return defineAbility((user, t: T) => user?.id === extractUserId(t))
 }
-// adminOrUserId unused so commented out
-// function adminOrUserId<T>(extractUserId: (t: T) => string | null): Ability<[T]> {
-//   return defineAbility((user, t: T) => isAdmin(user) || user?.id === extractUserId(t))
-// }
 function modOrUserId<T>(extractUserId: (t: T) => string | null): Ability<[T]> {
   return defineAbility((user, t: T) => minModerator(user) || user?.id === extractUserId(t))
 }
@@ -96,7 +92,6 @@ export const experimentAbilities = {
       notNull(user) && (
         user.id === experiment.userId
         || (minModerator(user) && experiment.status === "IN_REVIEW")
-        || isSuperuser(user)
       )
     ),
   put: (user, experiment) => notNull(user) && (

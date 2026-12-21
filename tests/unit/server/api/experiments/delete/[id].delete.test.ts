@@ -1,4 +1,4 @@
-import { describe, expectTypeOf } from "vitest"
+import { describe, expectTypeOf, it, vi } from "vitest"
 import { detailDb } from "../data"
 import { users } from "~~/tests/helpers/auth"
 import type { EndpointResult } from "~~/tests/helpers/utils"
@@ -21,6 +21,7 @@ describe("Api Route /api/experiments/delete/[id].delete", () => {
 
   // mocks
   u.mockPrismaForIdDelete(context, "experiment")
+  prisma.notification.create = vi.fn()
 
   // tests
   {
@@ -30,6 +31,12 @@ describe("Api Route /api/experiments/delete/[id].delete", () => {
     u.testSuccess(context)
 
     u.testIdFails(context)
-    u.testAuthFail(context, [users.unverified, users.user2, users.mod])
+
+    it("should_succeed_for_superuser_on_foreign_experiment", async () => {
+      await u.expectSuccess(u.extendContext(context, { user: users.superuser }))
+    })
+
+    // needs to be last, because it changes the user mock
+    u.testAuthFail(context, [users.unverified, users.user2, users.mod, users.admin])
   }
 })
